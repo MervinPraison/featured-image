@@ -30,7 +30,7 @@ define( 'FEATURED_IMAGE_VERSION', '2.2.1' );
  *
  * @return string Escaped HTML markup or empty string.
  */
-function getting_featured_img() {
+function featured_image_get_html() {
 	global $post;
 
 	if ( ! $post || ! isset( $post->ID ) ) {
@@ -57,13 +57,13 @@ function getting_featured_img() {
 		$alt_text
 	);
 }
-add_shortcode( 'featured-img', 'getting_featured_img' );
+add_shortcode( 'featured-img', 'featured_image_get_html' );
 
 /**
  * Echoes the featured image HTML for the current post.
  */
-function get_featured_img() {
-	echo wp_kses_post( getting_featured_img() );
+function featured_image_display() {
+	echo wp_kses_post( featured_image_get_html() );
 }
 
 /**
@@ -71,7 +71,7 @@ function get_featured_img() {
  *
  * @return string Escaped caption markup or empty string.
  */
-function getting_featured_img_caption() {
+function featured_image_get_caption() {
 	global $post;
 
 	if ( ! $post || ! isset( $post->ID ) ) {
@@ -90,26 +90,66 @@ function getting_featured_img_caption() {
 
 	return wp_kses_post( $caption );
 }
-add_shortcode( 'featured-img-caption', 'getting_featured_img_caption' );
+add_shortcode( 'featured-img-caption', 'featured_image_get_caption' );
 
 /**
  * Echoes the featured image caption for the current post.
  */
-function get_featured_img_caption() {
-	echo wp_kses_post( getting_featured_img_caption() );
+function featured_image_display_caption() {
+	echo wp_kses_post( featured_image_get_caption() );
+}
+
+if ( ! function_exists( 'getting_featured_img' ) ) {
+	/**
+	 * Legacy backward-compatible alias for featured_image_get_html().
+	 *
+	 * @return string Escaped HTML markup or empty string.
+	 */
+	function getting_featured_img() { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Legacy public template tag preserved for backward compatibility.
+		return featured_image_get_html();
+	}
+}
+
+if ( ! function_exists( 'get_featured_img' ) ) {
+	/**
+	 * Legacy backward-compatible template tag for featured_image_display().
+	 */
+	function get_featured_img() { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Legacy public template tag preserved for backward compatibility.
+		featured_image_display();
+	}
+}
+
+if ( ! function_exists( 'getting_featured_img_caption' ) ) {
+	/**
+	 * Legacy backward-compatible alias for featured_image_get_caption().
+	 *
+	 * @return string Escaped caption markup or empty string.
+	 */
+	function getting_featured_img_caption() { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Legacy public template tag preserved for backward compatibility.
+		return featured_image_get_caption();
+	}
+}
+
+if ( ! function_exists( 'get_featured_img_caption' ) ) {
+	/**
+	 * Legacy backward-compatible template tag for featured_image_display_caption().
+	 */
+	function get_featured_img_caption() { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Legacy public template tag preserved for backward compatibility.
+		featured_image_display_caption();
+	}
 }
 
 /**
  * Registers the Featured Image sidebar widget.
  */
-function mp_featured_register_widget() {
+function featured_image_register_widget() {
 	wp_register_sidebar_widget(
 		'mp_featuredimg_1',
 		__( 'Featured Image', 'featured-image' ),
-		'get_featured_img',
+		'featured_image_display',
 		array(
 			'description' => __( 'Displays featured image on each individual post/page.', 'featured-image' ),
 		)
 	);
 }
-add_action( 'widgets_init', 'mp_featured_register_widget' );
+add_action( 'widgets_init', 'featured_image_register_widget' );
